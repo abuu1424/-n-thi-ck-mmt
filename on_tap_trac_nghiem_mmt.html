@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn Tập Trắc Nghiệm Mạng Máy Tính (CSC10008)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #2563eb 100%);
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.15);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header .sub { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; }
+  .mode-tabs { display: flex; gap: 8px; }
+  .mode-btn {
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .mode-btn.active { background: #fff; color: #1e3a8a; border-color: #fff; }
+  .container {
+    max-width: 1120px;
+    margin: 18px auto 40px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 0.88rem;
+    border-radius: 8px;
+  }
+  select {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+  }
+  .btn {
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-amber { background: var(--amber-bg); color: #92400e; border-color: #fcd34d; }
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+  }
+  .tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .tag-exam { background: #dbeafe; color: #1e40af; }
+  .tag-new { background: #dcfce7; color: #166534; }
+  .tag-topic { background: #f1f5f9; color: #334155; }
+  .tag-multi { background: #fef3c7; color: #92400e; }
+  .q-text {
+    font-size: 1.06rem;
+    font-weight: 600;
+    margin: 8px 0 14px;
+    color: #0f172a;
+  }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    background: #fff;
+  }
+  .opt:hover { border-color: #93c5fd; background: #f8fafc; }
+  .opt.selected { border-color: var(--primary); background: #eff6ff; }
+  .opt.correct { border-color: var(--green); background: var(--green-bg); }
+  .opt.wrong { border-color: var(--red); background: var(--red-bg); }
+  .opt.missed { border-color: var(--green); background: #fff; border-style: dashed; }
+  .opt-letter {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-top: 1px;
+  }
+  .opt.selected .opt-letter { background: var(--primary); color: #fff; }
+  .opt.correct .opt-letter { background: var(--green); color: #fff; }
+  .opt.wrong .opt-letter { background: var(--red); color: #fff; }
+  .exp-box {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .exp-box.show { display: block; }
+  .exp-ok { background: var(--green-bg); border: 1px solid #bbf7d0; color: #14532d; }
+  .exp-bad { background: var(--red-bg); border: 1px solid #fecaca; color: #7f1d1d; }
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+  .side-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; }
+  .stat-num { font-weight: 800; font-size: 1.05rem; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+  .grid-nums {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .num-btn {
+    padding: 6px 0;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .num-btn.current { border: 2px solid var(--primary); color: var(--primary); }
+  .num-btn.answered { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+  .num-btn.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .num-btn.bad { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  .timer {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #b91c1c;
+    background: #fef2f2;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+  }
+  .banner {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Ôn Tập Trắc Nghiệm Mạng Máy Tính (CSC10008)</h1>
+      <div class="sub">124 câu hỏi (79 câu Đề CK năm ngoái + 45 câu mở rộng) · Đã loại trừ Congestion Control, Generalized Forwarding, Buffer/Scheduling, Link Virtualization</div>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="btnPractice" onclick="setMode('practice')">Luyện tập</button>
+      <button class="mode-btn" id="btnExam" onclick="setMode('exam')">Thi thử (80 câu / 70p)</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main class="card">
+    <div id="practiceControls" class="controls">
+      <select id="selTopic" onchange="applyFilter()">
+        <option value="ALL">Tất cả chương</option>
+        <option value="Tổng quan">1. Tổng quan & Độ trễ</option>
+        <option value="OSI & TCP/IP">2. OSI, TCP/IP & Encapsulation</option>
+        <option value="IP & Subnetting">3. IPv4, Subnetting & IPv6</option>
+        <option value="Application">4. Tầng Ứng dụng (HTTP/DNS/DHCP/Mail)</option>
+        <option value="Transport">5. Tầng Vận chuyển (UDP/RDT/TCP)</option>
+        <option value="Network">6. Tầng Mạng (IP/ICMP/NAT/LPM)</option>
+        <option value="Data Link & Devices">7. Data Link, Media & Thiết bị</option>
+      </select>
+      <select id="selSrc" onchange="applyFilter()">
+        <option value="ALL">Tất cả nguồn (124 câu)</option>
+        <option value="exam">Đề CK năm ngoái (79 câu)</option>
+        <option value="new">Câu mở rộng mới (45 câu)</option>
+        <option value="wrong">Chỉ câu làm sai</option>
+      </select>
+      <button class="btn" onclick="shuffleCurrent()">Trộn câu hỏi</button>
+      <button class="btn btn-amber" onclick="resetProgress()">Làm lại</button>
+    </div>
+
+    <div id="examBanner" class="banner" style="display:none;">
+      <strong>Chế độ Thi thử:</strong> 80 câu ngẫu nhiên (giống đề thật). Chọn đáp án xong bấm <strong>Nộp bài</strong> ở cột bên phải để xem điểm thang 10 và lời giải chi tiết từng câu.
+    </div>
+
+    <div id="qArea"></div>
+
+    <div class="nav-bar">
+      <button class="btn" onclick="prevQ()">← Câu trước</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" id="btnCheck" onclick="checkCurrent()">Kiểm tra đáp án</button>
+        <button class="btn" onclick="nextQ()">Câu tiếp →</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="card">
+    <div class="side-title">
+      <span id="sideHeading">Tiến độ ôn tập</span>
+      <span id="timerBox" class="timer" style="display:none;">70:00</span>
+    </div>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-num" id="stDone">0</div><div class="stat-lbl">Đã làm</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--green)" id="stOk">0</div><div class="stat-lbl">Đúng</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--red)" id="stBad">0</div><div class="stat-lbl">Sai</div></div>
+    </div>
+    <div id="examScoreBox" class="banner" style="display:none; text-align:center;"></div>
+    <div id="examSubmitWrap" style="display:none; margin-bottom:12px;">
+      <button class="btn btn-danger" style="width:100%;" onclick="submitExam()">Nộp bài & Chấm điểm</button>
+    </div>
+    <div class="grid-nums" id="numGrid"></div>
+  </aside>
+</div>
+
+<script>
+const BANK = [{"id": "CK-01", "src": "exam", "topic": "Application", "q": "Những mã trạng thái HTTP nào dưới đây là hợp lệ? (Chọn 4)", "opts": ["502 Success.", "301 Moved Permanently.", "400 Bad Request.", "404 Not Found.", "200 OK."], "ans": [1, 2, 3, 4], "exp": "Các mã 200 OK, 301 Moved Permanently, 400 Bad Request, 404 Not Found đều hợp lệ. Đầu 5xx là lỗi máy chủ (502 là Bad Gateway), nên '502 Success' là sai."}, {"id": "CK-02", "src": "exam", "topic": "IP & Subnetting", "q": "Alice (IP: 192.168.0.65/26) và Bob (IP: 192.168.0.62/26) kết nối trực tiếp bằng cáp chéo nhưng không thể chia sẻ file cho nhau. Nguyên nhân là do:", "opts": ["Bob đang dùng Subnet mask không hợp lệ.", "IP của Alice nằm ở zero subnet.", "Bob và Alice đang dùng các IP thuộc hai subnet khác nhau.", "Alice đang dùng địa chỉ Broadcast ID làm địa chỉ IP."], "ans": [2], "exp": "/26 có bước nhảy 64: Subnet 1 là .0–.63 (chứa Bob .62), Subnet 2 là .64–.127 (chứa Alice .65). Hai máy khác subnet nên không thể giao tiếp trực tiếp mà không có Router."}, {"id": "CK-03", "src": "exam", "topic": "Tổng quan", "q": "Đặc điểm đúng của Packet Switching là: (Chọn 3)", "opts": ["Router thực hiện chức năng lưu và chuyển tiếp.", "Băng thông được dành riêng cho từng kết nối.", "Luôn phải thiết lập kênh trước khi truyền.", "Dữ liệu được chia thành các gói tin.", "Các gói có thể đi theo các đường khác nhau."], "ans": [0, 3, 4], "exp": "Packet Switching chia dữ liệu thành các gói tin độc lập, Router hoạt động theo cơ chế Store-and-Forward (lưu và chuyển tiếp) và các gói có thể đi các tuyến khác nhau. Dành riêng băng thông và thiết lập kênh trước là đặc điểm của Circuit Switching."}, {"id": "CK-04", "src": "exam", "topic": "Network", "q": "Một doanh nghiệp có 300 máy tính nhưng chỉ được cấp 2 địa chỉ IPv4 công cộng. Giải pháp phù hợp nhất là:", "opts": ["NAT/PAT", "DHCP", "ICMP", "ARP", "IPv6 Tunnel"], "ans": [0], "exp": "NAT/PAT (Port Address Translation / Overloading NAT) cho phép hàng trăm máy dùng Private IP trong LAN chia sẻ chung một vài địa chỉ Public IP ra Internet thông qua ánh xạ <IP, Port>."}, {"id": "CK-05", "src": "exam", "topic": "IP & Subnetting", "q": "Broadcast Address của mạng 192.168.1.128/26 là:", "opts": ["192.168.1.129", "192.168.1.255", "192.168.1.191", "192.168.1.190", "192.168.1.127"], "ans": [2], "exp": "/26 có 6 bit host → kích thước khối là 2^6 = 64. Mạng bắt đầu từ .128 nên kết thúc (Broadcast) tại 128 + 64 - 1 = 191 → 192.168.1.191."}, {"id": "CK-06", "src": "exam", "topic": "Application", "q": "Một Web Server dùng HTTP persistent đang phục vụ đồng thời 10 máy khách. Đồng thời chính server này mở 2 kết nối TCP ra ngoài tới một database backend. Tại tầng vận chuyển của server, tổng số socket đang được duy trì là:", "opts": ["10", "11", "12", "13"], "ans": [3], "exp": "Server có: 1 listening (welcoming) socket + 10 connection socket phục vụ 10 client + 2 outbound TCP socket tới DB = 1 + 10 + 2 = 13 sockets."}, {"id": "CK-07", "src": "exam", "topic": "Data Link & Devices", "q": "VLAN là gì? (Chọn 2)", "opts": ["Là mạng LAN ảo dùng để chia một mạng vật lý thành nhiều mạng logic.", "Giúp giảm phạm vi quảng bá (Broadcast Domain).", "Là giao thức định tuyến.", "Chỉ sử dụng trong mạng không dây.", "Thay thế địa chỉ MAC."], "ans": [0, 1], "exp": "VLAN (Virtual LAN) nhóm các cổng Switch thành nhiều mạng LAN logic độc lập trên cùng hạ tầng vật lý, giúp phân tách và thu nhỏ miền quảng bá (Broadcast Domain)."}, {"id": "CK-08", "src": "exam", "topic": "Application", "q": "Trình tự đúng của quá trình cấp phát địa chỉ bằng DHCP là:", "opts": ["Offer → Discover → ACK → Request", "Discover → Offer → Request → ACK", "Request → Offer → Discover → ACK", "Discover → Request → Offer → ACK"], "ans": [1], "exp": "Ghi nhớ quy tắc DORA: 1. Discover (Client tìm server) → 2. Offer (Server gợi ý IP) → 3. Request (Client xác nhận chọn IP) → 4. ACK (Server xác nhận cấp phát)."}, {"id": "CK-09", "src": "exam", "topic": "Application", "q": "Thiết bị/dịch vụ nào đóng vai trò lưu trữ tạm (cache) các trang web để tăng tốc truy cập cho nhân viên, đồng thời lọc/chặn nội dung một số website cụ thể?", "opts": ["Switch Layer 3", "DHCP Server", "Proxy Server", "Load Balancer"], "ans": [2], "exp": "Proxy Server (Web Cache) đứng trung gian giữa client và Internet để lưu cache trang web giúp tăng tốc, giảm băng thông và lọc/chặn truy cập theo chính sách."}, {"id": "CK-10", "src": "exam", "topic": "Data Link & Devices", "q": "Một Switch đã biết: MAC A → Port 1, MAC B → Port 3. Máy A gửi Frame đến máy B. Switch sẽ:", "opts": ["Hủy Frame.", "Chỉ chuyển Frame ra Port 2.", "Gửi Broadcast.", "Chỉ chuyển Frame ra Port 3.", "Flood đến tất cả các cổng."], "ans": [3], "exp": "Vì MAC B đã có trong bảng MAC (Port 3), Switch thực hiện Forwarding: chỉ chuyển Frame ra đúng Port 3."}, {"id": "CK-11", "src": "exam", "topic": "Transport", "q": "Giao thức Selective Repeat (SR) khác với Go-Back-N (GBN) ở điểm nào sau đây?", "opts": ["SR không cần sử dụng số thứ tự (Sequence number).", "SR chỉ truyền lại duy nhất gói tin bị mất hoặc bị lỗi sau khi hết hạn timer.", "SR sử dụng xác nhận tích lũy (Cumulative ACK).", "SR không yêu cầu bộ đệm tại phía máy nhận."], "ans": [1], "exp": "Trong SR, bên nhận có bộ đệm lưu gói sai thứ tự và gửi ACK riêng lẻ; mỗi gói có timer riêng nên khi timeout, bên gửi chỉ truyền lại duy nhất gói bị mất/lỗi (khác GBN gửi lại cả cửa sổ)."}, {"id": "CK-12", "src": "exam", "topic": "Transport", "q": "Trong phiên truyền dữ liệu TCP, nếu bên gửi nhận được 3 gói ACK trùng lặp (Duplicate ACKs), bên gửi sẽ phản ứng thế nào?", "opts": ["Tăng kích thước cửa sổ nhận (Window Size) lên gấp đôi.", "Gửi lại ngay lập tức gói tin bị thiếu mà không đợi hết thời gian Timeout (Fast Retransmit).", "Bỏ qua gói tin lỗi và tiếp tục truyền gói mới.", "Hủy kết nối ngay lập tức bằng cờ RST."], "ans": [1], "exp": "3 Duplicate ACKs (Triple Duplicate ACK) là dấu hiệu mạnh cho thấy gói kế tiếp bị mất, TCP kích hoạt Fast Retransmit để gửi lại ngay mà không chờ Timeout."}, {"id": "CK-13", "src": "exam", "topic": "Application", "q": "HTTP là giao thức phi trạng thái (stateless). Hệ quả và cách xử lý nào đúng? (Chọn 3)", "opts": ["HTTP/1.1 hỗ trợ persistent connection để tái sử dụng kết nối TCP cho nhiều request.", "Cookie/session được dùng để duy trì trạng thái phiên giữa các request.", "Vì phi trạng thái nên HTTP không thể phục vụ đăng nhập người dùng.", "Bản thân mỗi request HTTP độc lập, server không tự 'nhớ' request trước đó."], "ans": [0, 1, 3], "exp": "HTTP stateless nghĩa là server không tự nhớ request trước đó; tuy nhiên vẫn phục vụ đăng nhập bình thường nhờ Cookie/Session. HTTP/1.1 mặc định dùng persistent connection."}, {"id": "CK-14", "src": "exam", "topic": "Application", "q": "Về mối quan hệ giữa số hiệu port và tiến trình ứng dụng, phát biểu nào đúng? (Chọn 3)", "opts": ["Cặp (địa chỉ IP, port) giúp định danh điểm cuối của một kết nối.", "Một server chỉ có thể phục vụ đúng một client trên mỗi port dịch vụ.", "Port đích trong request tới web server HTTPS thường là 443.", "Nhiều kết nối tới cùng server port 443 được phân biệt nhờ port nguồn/IP nguồn khác nhau."], "ans": [0, 2, 3], "exp": "TCP demultiplexing dựa trên bộ 4 (Src IP, Src Port, Dst IP, Dst Port), nên một server có thể phục vụ hàng nghìn client đồng thời trên cùng 1 port dịch vụ như 443."}, {"id": "CK-15", "src": "exam", "topic": "Network", "q": "Trường Protocol trong IPv4 Header dùng để: (Chọn 2)", "opts": ["Xác định địa chỉ IP nguồn.", "Xác định địa chỉ MAC.", "Xác định giao thức tầng trên sẽ nhận dữ liệu.", "Hỗ trợ quá trình Demultiplexing tại tầng mạng.", "Chỉ định cổng TCP."], "ans": [2, 3], "exp": "Trường Protocol (8 bit) trong IPv4 Header cho biết payload thuộc giao thức nào (TCP=6, UDP=17, ICMP=1) để tầng mạng demultiplex lên đúng giao thức tầng trên."}, {"id": "CK-16", "src": "exam", "topic": "Application", "q": "Về DNS, các phát biểu nào đúng? (Chọn 3)", "opts": ["Cơ chế cache của DNS giúp giảm tải và giảm độ trễ phân giải tên.", "DNS dùng TCP port 53 khi truyền vùng (zone transfer) hoặc khi bản tin trả lời vượt kích thước cho phép.", "DNS luôn dùng TCP cho mọi truy vấn để đảm bảo tin cậy.", "DNS chủ yếu dùng UDP port 53 cho các truy vấn thông thường."], "ans": [0, 1, 3], "exp": "DNS chủ yếu dùng UDP port 53 cho truy vấn nhanh, chỉ dùng TCP port 53 cho zone transfer hoặc bản tin trả lời lớn; cache DNS giúp giảm trễ và giảm tải."}, {"id": "CK-17", "src": "exam", "topic": "Data Link & Devices", "q": "Tại sao switch không bao giờ học địa chỉ quảng bá (broadcast address)?", "opts": ["Broadcast chỉ sử dụng địa chỉ ở tầng mạng.", "Địa chỉ broadcast không bao giờ là địa chỉ nguồn của một frame.", "Frame broadcast không bao giờ được gửi đến switch.", "Frame broadcast không bao giờ được switch chuyển tiếp.", "Địa chỉ broadcast sử dụng định dạng không hợp lệ đối với bảng chuyển mạch."], "ans": [1], "exp": "Switch chỉ học địa chỉ MAC từ trường Source MAC của frame đến. Địa chỉ Broadcast (FF:FF:FF:FF:FF:FF) chỉ xuất hiện ở Destination MAC, không bao giờ là Source MAC."}, {"id": "CK-18", "src": "exam", "topic": "Tổng quan", "q": "Propagation Delay phụ thuộc chủ yếu vào: (Chọn 2)", "opts": ["Kích thước gói tin.", "Số lượng ứng dụng đang chạy.", "Chiều dài đường truyền.", "Băng thông liên kết.", "Tốc độ lan truyền tín hiệu trong môi trường truyền."], "ans": [2, 4], "exp": "Công thức D_prop = d / s, chỉ phụ thuộc vào chiều dài đường truyền (d) và tốc độ lan truyền tín hiệu (s), KHÔNG phụ thuộc kích thước gói tin hay băng thông."}, {"id": "CK-19", "src": "exam", "topic": "Application", "q": "Socket được hiểu là: (Chọn 2)", "opts": ["Một loại địa chỉ IP.", "Điểm cuối của quá trình truyền thông giữa các process.", "Thiết bị chuyển mạch mạng.", "Giao thức tầng mạng.", "Giao diện giữa tầng ứng dụng và tầng vận chuyển."], "ans": [1, 4], "exp": "Socket là điểm cuối (end-point) truyền thông giữa các tiến trình và đóng vai trò giao diện ('cánh cửa') giữa tầng Application và tầng Transport."}, {"id": "CK-20", "src": "exam", "topic": "Tổng quan", "q": "Những thiết bị nào được xem là End System (Host)? (Chọn 3)", "opts": ["Máy tính cá nhân.", "Điện thoại thông minh.", "Router.", "Máy chủ Web.", "Switch lớp liên kết."], "ans": [0, 1, 3], "exp": "PC, smartphone và Web Server là các End Systems (Host) chạy ứng dụng mạng. Router và Switch là các Packet Switches thuộc lõi mạng."}, {"id": "CK-21", "src": "exam", "topic": "Data Link & Devices", "q": "So sánh Hub và Switch, những phát biểu nào đúng? (Chọn 4)", "opts": ["Hub hoạt động dựa trên địa chỉ IP.", "Switch hoạt động dựa trên địa chỉ MAC.", "Switch có thể chuyển Frame đến đúng cổng của thiết bị đích.", "Hub không xây dựng bảng địa chỉ MAC.", "Hub phát dữ liệu đến tất cả các cổng."], "ans": [1, 2, 3, 4], "exp": "Hub hoạt động ở tầng 1 (vật lý), không đọc IP hay MAC, chỉ phát tín hiệu ra mọi cổng. Switch hoạt động ở tầng 2, xây bảng MAC và chuyển Frame đúng cổng đích."}, {"id": "CK-22", "src": "exam", "topic": "Tổng quan", "q": "Những phát biểu đúng về Circuit Switching là: (Chọn 3)", "opts": ["Không tồn tại độ trễ truyền dẫn.", "Tài nguyên được cấp phát riêng cho kết nối.", "Không xảy ra hiện tượng lãng phí tài nguyên.", "Phù hợp với thoại truyền thống.", "Thiết lập đường truyền trước khi truyền dữ liệu."], "ans": [1, 3, 4], "exp": "Circuit Switching thiết lập kênh trước khi truyền, dành riêng tài nguyên suốt cuộc gọi, phù hợp thoại truyền thống. Nó vẫn có độ trễ lan truyền và gây lãng phí nếu không truyền liên tục."}, {"id": "CK-23", "src": "exam", "topic": "Tổng quan", "q": "Protocol được hiểu là: (Chọn 3)", "opts": ["Quy định hành động khi gửi và nhận dữ liệu.", "Quy định định dạng thông điệp.", "Tập các quy tắc trao đổi thông tin.", "Chỉ sử dụng ở tầng ứng dụng."], "ans": [0, 1, 2], "exp": "Protocol là tập quy tắc quy định định dạng, thứ tự và hành động khi gửi/nhận thông điệp; nó tồn tại ở MỌI tầng mạng chứ không chỉ tầng ứng dụng."}, {"id": "CK-24", "src": "exam", "topic": "Transport", "q": "RTT (Round Trip Time) được hiểu là: (Chọn 2)", "opts": ["Là tốc độ truyền dữ liệu.", "Là thời gian truyền một bit.", "Thời gian từ khi gửi dữ liệu đến khi nhận ACK.", "Được sử dụng để tính giá trị Timeout.", "Là kích thước cửa sổ TCP."], "ans": [2, 3], "exp": "RTT là thời gian khứ hồi từ khi gửi gói tin đến khi nhận được ACK phản hồi, được TCP dùng để ước lượng giá trị TimeoutInterval."}, {"id": "CK-25", "src": "exam", "topic": "Tổng quan", "q": "Transmission Delay phụ thuộc vào các yếu tố nào? (Chọn 3)", "opts": ["Kích thước gói tin.", "Băng thông đường truyền.", "Khoảng cách vật lý.", "Số lượng router.", "Tốc độ truyền của liên kết."], "ans": [0, 1, 4], "exp": "D_trans = L / R, phụ thuộc kích thước gói tin (L) và băng thông / tốc độ truyền của liên kết (R). Khoảng cách vật lý ảnh hưởng đến Propagation Delay."}, {"id": "CK-26", "src": "exam", "topic": "Application", "q": "Kiến trúc ứng dụng mạng Client–Server có những đặc điểm nào? (Chọn 3)", "opts": ["Các máy khách có thể giao tiếp trực tiếp với nhau mà không cần máy chủ.", "Luôn có máy chủ hoạt động liên tục.", "Máy khách gửi yêu cầu đến máy chủ.", "Không phù hợp cho dịch vụ Web.", "Máy chủ thường có địa chỉ IP cố định."], "ans": [1, 2, 4], "exp": "Trong Client-Server, Server luôn hoạt động (always-on) với IP cố định để nhận yêu cầu từ Client; các Client không giao tiếp trực tiếp với nhau."}, {"id": "CK-27", "src": "exam", "topic": "Tổng quan", "q": "Những phát biểu đúng về Throughput là: (Chọn 3)", "opts": ["Là tốc độ dữ liệu thực tế nhận được.", "Có thể nhỏ hơn tốc độ của liên kết nhanh nhất.", "Bị giới hạn bởi liên kết cổ chai (Bottleneck Link).", "Luôn bằng băng thông danh nghĩa.", "Không phụ thuộc vào lưu lượng mạng."], "ans": [0, 1, 2], "exp": "Throughput là tốc độ truyền thực tế giữa gửi và nhận, bị giới hạn bởi liên kết chậm nhất (Bottleneck Link) và phụ thuộc lưu lượng chia sẻ trên mạng."}, {"id": "CK-28", "src": "exam", "topic": "OSI & TCP/IP", "q": "Những phát biểu đúng về Service Model giữa các tầng là: (Chọn 4)", "opts": ["Các tầng có thể bỏ qua mọi giao diện chuẩn.", "Mỗi tầng che giấu chi tiết cài đặt với tầng trên.", "Các tầng giao tiếp trực tiếp bằng giao thức ngang hàng.", "Một tầng chỉ sử dụng dịch vụ của tầng ngay dưới nó.", "Tầng dưới cung cấp dịch vụ cho tầng trên."], "ans": [1, 2, 3, 4], "exp": "Kiến trúc phân tầng yêu cầu tuân thủ giao diện chuẩn: tầng dưới phục vụ tầng trên, mỗi tầng chỉ gọi tầng ngay dưới và che giấu chi tiết cài đặt, các thực thể cùng tầng giao tiếp qua giao thức ngang hàng."}, {"id": "CK-29", "src": "exam", "topic": "IP & Subnetting", "q": "Những phát biểu đúng về Prefix Length (/n) là: (Chọn 3)", "opts": ["Có thể thay thế cách viết Subnet Mask.", "/24 tương đương Subnet Mask 255.255.255.0.", "Prefix Length chỉ sử dụng trong IPv6.", "Cho biết số bit thuộc phần Network ID.", "/24 nghĩa là Host ID có 24 bit."], "ans": [0, 1, 3], "exp": "/n cho biết có n bit Network ID (dùng cho cả IPv4 và IPv6), có thể thay cho Subnet Mask. /24 nghĩa là 24 bit NetID và 8 bit HostID (255.255.255.0)."}, {"id": "CK-30", "src": "exam", "topic": "Application", "q": "So sánh HTTP và HTTPS, phát biểu nào đúng? (Chọn 3)", "opts": ["HTTPS mã hóa dữ liệu nên che giấu hoàn toàn được địa chỉ IP đích khỏi các thiết bị trung gian.", "HTTPS bảo đảm tính bí mật và toàn vẹn dữ liệu trên đường truyền.", "HTTPS xác thực máy chủ thông qua chứng chỉ số (certificate).", "HTTPS là HTTP chạy bên trên lớp TLS/SSL."], "ans": [1, 2, 3], "exp": "HTTPS = HTTP + TLS/SSL (bí mật, toàn vẹn, xác thực server bằng certificate). Tuy nhiên IP header KHÔNG bị mã hóa nên router vẫn thấy địa chỉ IP đích để định tuyến."}, {"id": "CK-31", "src": "exam", "topic": "Transport", "q": "Sequence Number trong TCP được sử dụng để: (Chọn 2)", "opts": ["Đánh số địa chỉ IP.", "Đánh số Port.", "Xác định tuyến đường.", "Hỗ trợ truyền dữ liệu đúng thứ tự.", "Đánh số byte dữ liệu truyền đi."], "ans": [3, 4], "exp": "TCP là giao thức hướng dòng byte (byte-stream): Sequence Number đánh số theo từng byte dữ liệu (byte đầu tiên của payload) giúp sắp xếp lại đúng thứ tự tại bên nhận."}, {"id": "CK-32", "src": "exam", "topic": "Transport", "q": "Vì sao DNS truy vấn thông thường ưu tiên UDP còn HTTP/SMTP dùng TCP? (Chọn 3)", "opts": ["UDP đảm bảo phân phối tin cậy và có kiểm soát tắc nghẽn như TCP.", "UDP không có bắt tay 3 bước nên tiết kiệm vòng trao đổi cho truy vấn ngắn.", "HTTP/SMTP cần truyền khối dữ liệu lớn, theo thứ tự, không mất mát nên cần TCP.", "Truy vấn DNS nhỏ, cần độ trễ thấp, chấp nhận truyền lại ở tầng ứng dụng nếu mất."], "ans": [1, 2, 3], "exp": "UDP không tin cậy và không có kiểm soát tắc nghẽn (A sai). DNS chọn UDP vì gói nhỏ, cần nhanh, tránh tốn RTT cho 3-way handshake; còn HTTP/SMTP cần truyền dữ liệu lớn tin cậy."}, {"id": "CK-33", "src": "exam", "topic": "IP & Subnetting", "q": "Một mạng cần hỗ trợ 50 host. Prefix Length nào nhỏ nhất đáp ứng yêu cầu?", "opts": ["/26", "/27", "/30", "/25", "/28"], "ans": [0], "exp": "Cần 2^h - 2 >= 50 → h = 6 (2^6 - 2 = 62 >= 50; còn h = 5 chỉ được 30). Prefix = 32 - 6 = /26."}, {"id": "CK-34", "src": "exam", "topic": "Data Link & Devices", "q": "Giao thức ARP có chức năng gì? (Chọn 2)", "opts": ["Thiết lập kết nối TCP.", "Hỗ trợ tìm địa chỉ MAC của thiết bị trong cùng mạng LAN.", "Phân giải địa chỉ IPv4 thành địa chỉ MAC.", "Định tuyến gói tin.", "Phân giải tên miền thành địa chỉ IP."], "ans": [1, 2], "exp": "ARP (Address Resolution Protocol) phân giải địa chỉ IPv4 thành địa chỉ MAC trong cùng một mạng LAN (cùng Broadcast Domain)."}, {"id": "CK-35", "src": "exam", "topic": "Application", "q": "SMTP có chức năng gì? (Chọn 2)", "opts": ["Định tuyến gói tin.", "Gửi thư từ Mail User Agent đến Mail Server.", "Nhận thư từ Mail Server về máy người dùng.", "Phân giải tên miền.", "Gửi thư điện tử giữa các Mail Server."], "ans": [1, 4], "exp": "SMTP là giao thức đẩy thư (push): dùng để gửi từ MUA lên Mail Server và chuyển tiếp giữa các Mail Server. Tải thư về dùng POP3 hoặc IMAP."}, {"id": "CK-36", "src": "exam", "topic": "Application", "q": "Những loại bản ghi DNS nào sau đây thường gặp? (Chọn 3)", "opts": ["BX.", "NS.", "MX.", "CNAME.", "DNAME."], "ans": [1, 2, 3], "exp": "Các bản ghi DNS phổ biến nhất gồm A, AAAA, NS (Name Server), MX (Mail Exchange), CNAME (Canonical Name / Alias), PTR, SOA."}, {"id": "CK-37", "src": "exam", "topic": "Data Link & Devices", "q": "Khi máy A muốn gửi dữ liệu đến máy B trong cùng mạng LAN nhưng chưa biết địa chỉ MAC của B, máy A sẽ thực hiện những công việc nào? (Chọn 3)", "opts": ["Gửi ARP Request dưới dạng Broadcast.", "Chờ ARP Reply từ máy B.", "Lưu địa chỉ MAC của B vào ARP Cache sau khi nhận ARP Reply.", "Gửi ICMP Echo Request.", "Gửi DNS Query."], "ans": [0, 1, 2], "exp": "Quy trình ARP: A gửi ARP Request (Broadcast FF:FF:FF:FF:FF:FF) → B trả về ARP Reply (Unicast) → A lưu vào ARP Cache để dùng lại."}, {"id": "CK-38", "src": "exam", "topic": "Transport", "q": "Reliable Data Transfer (RDT) nhằm mục đích gì? (Chọn 3)", "opts": ["Gán địa chỉ IP.", "Đảm bảo dữ liệu đến đúng thứ tự.", "Định tuyến gói tin.", "Đảm bảo dữ liệu được truyền chính xác.", "Phát hiện và xử lý lỗi truyền."], "ans": [1, 3, 4], "exp": "RDT đảm bảo dữ liệu truyền đi chính xác (không lỗi bit), không mất mát, phát hiện/xử lý lỗi và giao lên ứng dụng đúng thứ tự."}, {"id": "CK-39", "src": "exam", "topic": "Network", "q": "Router dùng Longest Prefix Matching. Gói tin có đích 192.168.10.194. Bảng chuyển tiếp gồm: 192.168.10.0/24, 192.168.10.128/25, 192.168.10.192/28, 192.168.0.0/16. Gói tin được chuyển ra interface nào?", "opts": ["192.168.0.0/16", "192.168.10.0/24", "192.168.10.192/28", "192.168.10.128/25"], "ans": [2], "exp": "Cả 4 tuyến đều chứa 192.168.10.194 (vì .192/28 có phạm vi .192–.207). Theo Longest Prefix Matching, chọn prefix dài nhất là /28 → 192.168.10.192/28."}, {"id": "CK-40", "src": "exam", "topic": "Application", "q": "Những ứng dụng nào thường sử dụng TCP? (Chọn 4)", "opts": ["POP3.", "SMTP.", "SNMP.", "HTTP.", "FTP."], "ans": [0, 1, 3, 4], "exp": "POP3, SMTP, HTTP, FTP đều cần truyền tin cậy nên dùng TCP. SNMP (quản trị mạng) mặc định dùng UDP (port 161)."}, {"id": "CK-42", "src": "exam", "topic": "IP & Subnetting", "q": "Mạng 192.168.20.0/27 có bao nhiêu địa chỉ host sử dụng được?", "opts": ["62", "16", "32", "64", "30"], "ans": [4], "exp": "/27 có 32 - 27 = 5 bit host → số host khả dụng = 2^5 - 2 = 32 - 2 = 30."}, {"id": "CK-43", "src": "exam", "topic": "Transport", "q": "Timeout trong giao thức truyền tin cậy được sử dụng để: (Chọn 2)", "opts": ["Thiết lập kết nối TCP.", "Phân giải địa chỉ MAC.", "Kích hoạt truyền lại dữ liệu.", "Tăng kích thước gói tin.", "Phát hiện khả năng mất gói tin."], "ans": [2, 4], "exp": "Nếu hết thời gian Timeout mà chưa nhận được ACK, bên gửi suy ra gói tin (hoặc ACK) có khả năng đã bị mất và kích hoạt truyền lại."}, {"id": "CK-44", "src": "exam", "topic": "Network", "q": "Những phát biểu đúng về lệnh Ping là: (Chọn 2)", "opts": ["Ping chỉ hoạt động trong mạng LAN.", "Ping thường được dùng để kiểm tra khả năng kết nối giữa hai thiết bị.", "Ping sử dụng thông điệp ICMP Echo Request và Echo Reply.", "Ping sử dụng giao thức FTP.", "Ping là giao thức tầng vận chuyển."], "ans": [1, 2], "exp": "Ping hoạt động ở tầng mạng (dùng ICMP Echo Request type 8 và Echo Reply type 0) để kiểm tra kết nối và đo RTT trên cả LAN lẫn Internet."}, {"id": "CK-45", "src": "exam", "topic": "Data Link & Devices", "q": "Những chức năng nào thuộc tầng liên kết dữ liệu (Link Layer)? (Chọn 4)", "opts": ["Truyền dữ liệu giữa hai nút liền kề.", "Phát hiện lỗi truyền dữ liệu.", "Điều khiển truy cập môi trường truyền.", "Đóng gói dữ liệu thành Frame.", "Định tuyến gói tin giữa các mạng."], "ans": [0, 1, 2, 3], "exp": "Đóng gói Frame, truyền node-to-node, phát hiện lỗi và điều khiển truy cập (MAC) thuộc tầng Data Link. Định tuyến giữa các mạng thuộc tầng Network."}, {"id": "CK-46", "src": "exam", "topic": "Application", "q": "Về port và giao thức tầng Transport mặc định của các nghi thức Application, phát biểu nào đúng? (Chọn 3)", "opts": ["POP3 mặc định hoạt động trên UDP port 110.", "IMAP mặc định hoạt động trên TCP port 143.", "SMTP hoạt động trên UDP port 25.", "HTTP hoạt động trên TCP port 80.", "HTTPS hoạt động trên TCP port 443."], "ans": [1, 3, 4], "exp": "IMAP (TCP 143), HTTP (TCP 80), HTTPS (TCP 443) là đúng. POP3 (110) và SMTP (25) đều chạy trên TCP chứ không phải UDP."}, {"id": "CK-47", "src": "exam", "topic": "Data Link & Devices", "q": "Một Switch có bảng MAC (A -> Port 1, B -> Port 2, C -> Port 4). Máy D (Port 3) gửi Frame đến máy B. Những phát biểu nào đúng? (Chọn 3)", "opts": ["Frame chỉ được chuyển ra Port 2.", "Switch sẽ học địa chỉ MAC của D tại Port 3.", "Bảng MAC sẽ được cập nhật thêm mục D → Port 3.", "Switch Flood Frame đến mọi cổng.", "Switch gửi ARP Request."], "ans": [0, 1, 2], "exp": "Switch nhận Frame từ D tại Port 3 nên học & ghi thêm D → Port 3. Vì đích B đã có trong bảng (Port 2), Switch chỉ chuyển Frame ra Port 2 (không Flood)."}, {"id": "CK-48", "src": "exam", "topic": "Network", "q": "Những giao thức nào thường được chỉ ra bởi trường Protocol của IPv4? (Chọn 3)", "opts": ["Ethernet.", "UDP.", "ICMP.", "TCP.", "ARP."], "ans": [1, 2, 3], "exp": "Trường Protocol của IPv4 chỉ định giao thức nằm bên trong IP payload: ICMP (1), TCP (6), UDP (17). Ethernet và ARP thuộc tầng Link."}, {"id": "CK-49", "src": "exam", "topic": "Network", "q": "Những phát biểu đúng về IP là: (Chọn 3)", "opts": ["Cung cấp truyền tin tin cậy.", "Được router sử dụng.", "Thực hiện điều khiển luồng.", "Chịu trách nhiệm định địa chỉ.", "Thực hiện chuyển tiếp gói tin."], "ans": [1, 3, 4], "exp": "IP là dịch vụ Best-Effort (không tin cậy, không điều khiển luồng), chịu trách nhiệm định địa chỉ logic và chuyển tiếp gói tin trên router."}, {"id": "CK-50", "src": "exam", "topic": "Network", "q": "Khi một IPv4 Datagram lớn hơn MTU của liên kết thì: (Chọn 3)", "opts": ["Router đích thực hiện ghép mảnh.", "Mỗi mảnh có IPv4 Header riêng.", "Các mảnh được lắp ráp lại tại máy đích.", "Datagram có thể bị phân mảnh."], "ans": [1, 2, 3], "exp": "Datagram lớn hơn MTU sẽ bị phân mảnh; mỗi mảnh mang IPv4 Header riêng; việc tái lắp ghép CHỈ thực hiện tại máy đích (End Host), không ghép ở router."}, {"id": "CK-51", "src": "exam", "topic": "Application", "q": "Những phát biểu đúng về DHCP là: (Chọn 3)", "opts": ["Giảm công sức cấu hình thủ công cho quản trị viên.", "Có thể cấp phát địa chỉ IP động.", "Hỗ trợ tái sử dụng địa chỉ IP thông qua cơ chế Lease.", "Chỉ hoạt động trong mạng IPv6.", "Chỉ cấp phát địa chỉ MAC."], "ans": [0, 1, 2], "exp": "DHCP cấp phát tự động IP động (chủ yếu IPv4, có DHCPv6 cho IPv6) kèm thời gian thuê (Lease time) để thu hồi và tái sử dụng IP."}, {"id": "CK-52", "src": "exam", "topic": "Application", "q": "Đặc điểm của kiến trúc Peer-to-Peer (P2P) là gì? (Chọn 3)", "opts": ["Khả năng mở rộng tốt khi số lượng người dùng tăng.", "Mọi dữ liệu đều lưu tại máy chủ trung tâm.", "Mỗi nút có thể vừa là máy khách vừa là máy chủ.", "Chỉ sử dụng giao thức TCP.", "Không phụ thuộc hoàn toàn vào máy chủ trung tâm."], "ans": [0, 2, 4], "exp": "P2P có tính tự mở rộng (self-scalability), mỗi peer vừa tải vừa chia sẻ dữ liệu và không phụ thuộc hoàn toàn vào server trung tâm."}, {"id": "CK-53", "src": "exam", "topic": "Transport", "q": "Multiplexing tại tầng vận chuyển có chức năng gì? (Chọn 2)", "opts": ["Sử dụng số cổng (Port Number) để phân biệt các ứng dụng.", "Gom dữ liệu từ nhiều ứng dụng để truyền xuống tầng mạng.", "Lựa chọn đường đi của gói tin.", "Chia địa chỉ IP thành nhiều phần.", "Chuyển đổi địa chỉ MAC."], "ans": [0, 1], "exp": "Multiplexing tại bên gửi thu thập dữ liệu từ nhiều socket (ứng dụng), gắn header chứa Port Number rồi chuyển xuống tầng mạng."}, {"id": "CK-54", "src": "exam", "topic": "Network", "q": "Một Datagram có 4000 byte dữ liệu, Header 20 byte. MTU của liên kết là 1500 byte. Có bao nhiêu mảnh được tạo ra?", "opts": ["5", "4", "2", "3", "Không phân mảnh."], "ans": [3], "exp": "Mỗi mảnh chứa tối đa MTU - 20 = 1480 byte dữ liệu (chia hết cho 8). Số mảnh = ceil(4000 / 1480) = 3 mảnh (1480 + 1480 + 1040)."}, {"id": "CK-55", "src": "exam", "topic": "IP & Subnetting", "q": "Địa chỉ nào sau đây là địa chỉ IP private (Private IP address) có thể gán cho một host? (Chọn 2)", "opts": ["239.0.0.1", "12.17.1.45", "172.15.255.248", "192.168.1.5", "10.255.255.254"], "ans": [3, 4], "exp": "3 dải Private: 10.0.0.0/8, 172.16.0.0/12 (172.16–172.31), 192.168.0.0/16. 239.x là Multicast; 12.x và 172.15.x là Public!"}, {"id": "CK-56", "src": "exam", "topic": "IP & Subnetting", "q": "Địa chỉ nào thuộc mạng 172.16.100.64/26? (Chọn 2)", "opts": ["172.16.100.63", "172.16.100.100", "172.16.100.130", "172.16.100.70", "172.16.101.1"], "ans": [1, 3], "exp": "/26 có bước nhảy 64 → mạng 172.16.100.64/26 gồm các địa chỉ từ .64 đến .127. Chỉ .100 và .70 nằm trong khoảng này."}, {"id": "CK-57", "src": "exam", "topic": "Application", "q": "Những phát biểu đúng về Process trong ứng dụng mạng là: (Chọn 2)", "opts": ["Process là chương trình đang thực thi.", "Router thực hiện process của ứng dụng.", "Mỗi máy chỉ chạy một process.", "Process luôn tương ứng với một địa chỉ IP.", "Hai process trên hai máy khác nhau giao tiếp thông qua socket."], "ans": [0, 4], "exp": "Process là chương trình đang chạy trên end-host; một máy có thể chạy nhiều process đồng thời và giao tiếp qua mạng bằng socket."}, {"id": "CK-58", "src": "exam", "topic": "Data Link & Devices", "q": "Trường Type trong Ethernet Frame có chức năng gì? (Chọn 2)", "opts": ["Xác định giao thức của tầng mạng được đóng gói trong Frame.", "Giúp bên nhận chuyển dữ liệu lên đúng giao thức tầng mạng.", "Xác định địa chỉ MAC nguồn.", "Xác định số cổng TCP.", "Xác định MTU của liên kết."], "ans": [0, 1], "exp": "Trường Type (2 byte, VD: 0x0800=IPv4, 0x0806=ARP) giúp tầng Link bên nhận demultiplex payload lên đúng giao thức tầng mạng."}, {"id": "CK-59", "src": "exam", "topic": "IP & Subnetting", "q": "Bạn cần tạo một subnet có đủ chỗ cho 12 địa chỉ IP để cấp cho quản lý, đảm bảo tiết kiệm không gian địa chỉ IP tối đa (số IP khả dụng ít nhất có thể). Subnet mask nào đáp ứng tốt nhất?", "opts": ["255.255.255.240", "255.255.255.12", "255.255.240.0", "255.255.255.0", "255.255.255.224"], "ans": [0], "exp": "Cần 2^h - 2 >= 12 → h = 4 (14 host khả dụng, nhỏ nhất ≥ 12) → /28 = 255.255.255.240."}, {"id": "CK-60", "src": "exam", "topic": "Data Link & Devices", "q": "Một Switch nhận được Frame có Source MAC = A, Destination MAC = B. Địa chỉ A chưa có trong MAC Address Table. Switch sẽ thực hiện những công việc nào? (Chọn 3)", "opts": ["Ghi A vào MAC Address Table.", "Học địa chỉ MAC A và cổng nhận Frame.", "Nếu chưa biết vị trí của B thì Flood Frame.", "Xóa toàn bộ MAC Address Table.", "Gửi ARP Request."], "ans": [0, 1, 2], "exp": "Switch luôn học Source MAC + cổng nhận và ghi vào MAC Table; sau đó tra Dest MAC B, nếu chưa có thì Flood ra mọi cổng trừ cổng vào."}, {"id": "CK-61", "src": "exam", "topic": "Network", "q": "Giao thức ICMP thường được sử dụng để: (Chọn 3)", "opts": ["Chẩn đoán và kiểm tra kết nối mạng.", "Báo lỗi trong quá trình truyền gói tin.", "Truyền thư điện tử.", "Truyền tệp tin.", "Hỗ trợ các công cụ như Ping."], "ans": [0, 1, 4], "exp": "ICMP (Internet Control Message Protocol) dùng để báo lỗi tầng mạng (Unreachable, TTL Expired) và chẩn đoán kết nối qua Ping, Traceroute."}, {"id": "CK-62", "src": "exam", "topic": "Transport", "q": "Flow Control có mục đích gì? (Chọn 2)", "opts": ["Điều chỉnh tốc độ gửi phù hợp với khả năng nhận của bên nhận.", "Giảm số lượng router.", "Phân giải tên miền.", "Lựa chọn đường đi ngắn nhất.", "Tránh làm bên nhận bị quá tải."], "ans": [0, 4], "exp": "Flow Control (điều khiển luồng) dùng trường Window Size (rwnd) để bên gửi không gửi quá nhanh làm tràn bộ đệm của bên nhận."}, {"id": "CK-63", "src": "exam", "topic": "Network", "q": "Hai máy nội bộ Host A (192.168.1.10) và Host B (192.168.1.20) trong cùng mạng LAN, cùng đứng sau một NAT/PAT router dùng chung 1 địa chỉ IP công cộng. Cả hai đồng thời mở kết nối ra Internet và ngẫu nhiên đều chọn source port 50000. Tại sao thiết bị NAT bắt buộc phải đổi (remap) sang một port công cộng khác cho một trong hai kết nối?", "opts": ["Vì hai kết nối cùng port sẽ khiến NAT không phân biệt được gói phản hồi thuộc host nào để chuyển về đúng máy.", "Vì TCP handshake sẽ thất bại nếu hai máy trong cùng LAN gửi đi cùng lúc với port trùng nhau.", "Vì source port 50000 nằm ngoài dải cổng động (dynamic port) nên NAT không được phép sử dụng lại.", "Vì router NAT giới hạn mỗi địa chỉ IP công cộng chỉ được dùng đúng một port tại một thời điểm."], "ans": [0], "exp": "PAT dùng cặp (Public IP, Public Port) làm khóa tra ngược trong bảng NAT. Nếu 2 host trùng Public Port trên cùng 1 Public IP, khi gói trả lời về router không biết gửi cho A hay B."}, {"id": "CK-64", "src": "exam", "topic": "Application", "q": "Khi gõ https://mail.example.com vào trình duyệt, thứ tự hoạt động nào sau đây là hợp lý? (Chọn 3)", "opts": ["Trình duyệt gửi request HTTP dạng rõ trước, rồi mới mã hóa sau khi nhận trang.", "Bắt tay TLS diễn ra trước khi dữ liệu HTTP được trao đổi.", "Trình duyệt phân giải tên mail.example.com sang IP thông qua DNS.", "Sau khi có IP, trình duyệt thiết lập kết nối TCP tới port 443."], "ans": [1, 2, 3], "exp": "Thứ tự chuẩn của HTTPS: 1. DNS phân giải IP → 2. Bắt tay TCP port 443 → 3. Bắt tay TLS → 4. Trao đổi HTTP đã mã hóa (không gửi HTTP dạng rõ trước!)."}, {"id": "CK-65", "src": "exam", "topic": "Data Link & Devices", "q": "Những phát biểu đúng về mạng WLAN (Wireless LAN) là: (Chọn 3)", "opts": ["WLAN chỉ hỗ trợ kết nối giữa hai thiết bị.", "Access Point kết nối các thiết bị không dây với mạng LAN.", "Chế độ Infrastructure sử dụng Access Point.", "WLAN sử dụng địa chỉ MAC thay cho địa chỉ IP.", "Chuẩn IEEE 802.11 được sử dụng cho mạng WLAN."], "ans": [1, 2, 4], "exp": "WLAN dùng chuẩn IEEE 802.11; chế độ Infrastructure sử dụng Access Point để kết nối nhiều thiết bị không dây vào mạng LAN. Thiết bị vẫn dùng cả IP và MAC."}, {"id": "CK-66", "src": "exam", "topic": "Network", "q": "Để ngăn chặn việc một gói tin IP chạy vòng tròn mãi mãi trong mạng Internet khi xảy ra lỗi định tuyến (Routing Loop), giao thức IP sử dụng trường nào trong IP Header?", "opts": ["Checksum", "Protocol", "Fragment Offset", "TTL (Time To Live)"], "ans": [3], "exp": "TTL giảm đi 1 mỗi khi gói tin đi qua một router; khi TTL = 0, router hủy gói tin và gửi ICMP TTL Expired về nguồn."}, {"id": "CK-67", "src": "exam", "topic": "Application", "q": "Một người dùng có 3 thiết bị (laptop, điện thoại, máy tính bảng) và muốn khi đọc/xóa email ở thiết bị này thì các thiết bị kia đồng bộ theo. Chọn câu đúng? (Chọn 3)", "opts": ["Dùng IMAP vì email được lưu và quản lý trạng thái trên server.", "Dùng POP3 mặc định vì nó tải email về máy nhanh hơn.", "POP3 mặc định không phù hợp vì thường xóa email khỏi server sau khi tải.", "Với IMAP, thao tác đánh dấu 'đã đọc' được đồng bộ giữa các thiết bị.", "SMTP là lựa chọn tốt nhất để đồng bộ hộp thư đến giữa các thiết bị."], "ans": [0, 2, 3], "exp": "IMAP lưu và quản lý trạng thái thư trực tiếp trên server nên đồng bộ tốt giữa nhiều thiết bị; POP3 mặc định tải và xóa trên server; SMTP chỉ dùng gửi thư."}, {"id": "CK-68", "src": "exam", "topic": "Application", "q": "Trong hệ thống DNS, khi một Local DNS Server thực hiện truy vấn lặp (iterative query) cho tên miền www.google.com, thực thể nào sau đây sẽ trả về địa chỉ IP cuối cùng của host?", "opts": ["Root DNS Server", "TLD DNS Server (.com)", "Authoritative DNS Server (google.com)", "DNS Cache của nhà mạng"], "ans": [2], "exp": "Trong iterative query: Root chỉ sang TLD (.com), TLD chỉ sang Authoritative DNS Server của google.com, và Authoritative DNS trả về bản ghi A (IP cuối cùng)."}, {"id": "CK-69", "src": "exam", "topic": "Network", "q": "Về cơ chế NAT (đặc biệt là PAT/NAT overload), phát biểu nào đúng? (Chọn 3)", "opts": ["Khi thực hiện PAT, thiết bị NAT sửa cả port ở header TCP/UDP và cập nhật checksum.", "PAT (Port Address Translation) cho phép nhiều host nội bộ chia sẻ một IP public nhờ phân biệt số hiệu port.", "NAT chuyển đổi địa chỉ IP riêng (private) sang IP công cộng (public).", "NAT chỉ hoạt động được với TCP, không hỗ trợ UDP."], "ans": [0, 1, 2], "exp": "NAT/PAT hỗ trợ cả TCP và UDP (D sai), chuyển Private IP ↔ Public IP, thay đổi port ở TCP/UDP header và bắt buộc tính lại checksum."}, {"id": "CK-70", "src": "exam", "topic": "Application", "q": "Trong quy trình gửi và nhận email, vai trò các giao thức được phân định thế nào? (Chọn 3)", "opts": ["SMTP dùng để gửi chuyển tiếp email giữa các máy chủ mail.", "POP3 và IMAP dùng để client truy xuất email từ máy chủ về.", "SMTP cũng chính là giao thức client dùng để tải email đã nhận về máy.", "Máy chủ gửi có thể dùng DNS để tra bản ghi MX của tên miền đích."], "ans": [0, 1, 3], "exp": "SMTP chỉ dùng để gửi (push), không dùng để tải thư về. Mail server gửi tra bản ghi MX qua DNS để tìm mail server đích; người nhận dùng POP3/IMAP để lấy thư."}, {"id": "CK-71", "src": "exam", "topic": "Transport", "q": "Những ứng dụng nào thường sử dụng UDP? (Chọn 3)", "opts": ["Truyền video thời gian thực.", "FTP.", "SMTP.", "VoIP.", "DNS."], "ans": [0, 3, 4], "exp": "Video thời gian thực, VoIP và truy vấn DNS thông thường ưu tiên UDP vì cần độ trễ thấp. FTP và SMTP dùng TCP."}, {"id": "CK-72", "src": "exam", "topic": "IP & Subnetting", "q": "Địa chỉ nào là Network Address của mạng 172.16.8.100/21?", "opts": ["172.16.16.0", "172.16.8.255", "172.16.15.255", "172.16.8.0", "172.16.0.0"], "ans": [3], "exp": "/21 = 8 + 8 + 5 → ở octet thứ 3 còn 3 bit host → bước nhảy 2^3 = 8 (các block: 0, 8, 16...). Số 8 nằm đúng đầu block 8 → Network Address là 172.16.8.0."}, {"id": "CK-73", "src": "exam", "topic": "Network", "q": "Một host bên ngoài muốn chủ động mở kết nối mới tới một máy nội bộ nằm sau NAT (không có cấu hình port-forwarding). Kết nối này thường thất bại vì lý do gì?", "opts": ["Địa chỉ IP nội bộ có thể định tuyến trên Internet.", "NAT chỉ hoạt động với UDP.", "NAT mã hóa dữ liệu nên host ngoài không giải mã được.", "Chưa có mục ánh xạ tương ứng trong bảng NAT, nên router không biết chuyển gói tới máy nội bộ nào."], "ans": [3], "exp": "NAT/PAT chỉ tạo mục ánh xạ khi máy nội bộ chủ động gửi gói ra ngoài. Nếu không cấu hình Port Forwarding (Static/Overlapping NAT), gói từ ngoài vào không khớp mục nào nên bị hủy."}, {"id": "CK-74", "src": "exam", "topic": "Transport", "q": "Một ứng dụng gọi thoại thời gian thực (VoIP) và một phiên tải file lớn. Chọn nhận định đúng về việc chọn TCP/UDP: (Chọn 3)", "opts": ["Tải file lớn nên dùng TCP để đảm bảo toàn vẹn và đúng thứ tự.", "VoIP thường ưu tiên UDP vì độ trễ thấp quan trọng hơn việc truyền lại gói mất.", "Với VoIP, việc TCP truyền lại gói cũ có thể gây trễ, giật, phản tác dụng.", "Tải file lớn nên dùng UDP để đảm bảo không mất byte nào."], "ans": [0, 1, 2], "exp": "Tải file lớn cần tin cậy tuyệt đối → TCP. VoIP nhạy cảm với độ trễ, chấp nhận mất một ít gói âm thanh → UDP."}, {"id": "CK-75", "src": "exam", "topic": "Network", "q": "Việc tái lắp ghép các mảnh nhỏ của một IP datagram (khi có kích thước vượt quá MTU) dựa vào các thông số nào? (Chọn 3)", "opts": ["Fragment offset", "Time to live – TTL", "Identifier", "Header Length", "Flag"], "ans": [0, 2, 4], "exp": "Ba trường phục vụ phân mảnh và tái lắp ghép IPv4 là: Identifier (nhận diện mảnh cùng 1 gói), Flag (MF báo còn mảnh sau), và Fragment Offset (vị trí ghép mảnh)."}, {"id": "CK-76", "src": "exam", "topic": "Network", "q": "Phân định trách nhiệm giữa IP và TCP khi truyền một trang web, đâu là đúng? (Chọn 3)", "opts": ["IP lo việc định tuyến gói tin giữa các mạng dựa trên địa chỉ IP đích.", "TCP lo việc phân mảnh dữ liệu ứng dụng thành segment và đánh số thứ tự.", "TCP xử lý truyền lại và kiểm soát luồng/tắc nghẽn.", "IP đảm bảo mọi gói tin đến đích theo đúng thứ tự đã gửi."], "ans": [0, 1, 2], "exp": "IP chỉ cung cấp dịch vụ Best-Effort để định tuyến/chuyển tiếp gói tin, KHÔNG đảm bảo gói đến đúng thứ tự (D sai)."}, {"id": "CK-77", "src": "exam", "topic": "IP & Subnetting", "q": "Những phát biểu đúng về IPv6 là: (Chọn 4)", "opts": ["Địa chỉ thường được biểu diễn dưới dạng số thập lục phân.", "Địa chỉ IPv6 có chiều dài 128 bit.", "Không gian địa chỉ lớn hơn rất nhiều so với IPv4.", "Bỏ nhu cầu sử dụng NAT.", "Địa chỉ IPv6 có chiều dài 64 bit."], "ans": [0, 1, 2, 3], "exp": "IPv6 dài 128 bit (không phải 64 bit), viết dạng hex, không gian 2^128 địa chỉ nên loại bỏ nhu cầu dùng NAT."}, {"id": "CK-78", "src": "exam", "topic": "OSI & TCP/IP", "q": "Host A đang gửi dữ liệu cho host C (ở mạng khác) qua Switch 1 và Router (cổng E0 nối LAN của A). Cho biết địa chỉ MAC đích, IP đích của gói tin đi từ host A và trước khi đến router: (Chọn 2)", "opts": ["Địa chỉ MAC của host C", "Địa chỉ IP của Host C", "Địa chỉ MAC của Switch 1", "Địa chỉ IP của card mạng E0 trên router", "Địa chỉ MAC của card mạng E0 trên router"], "ans": [1, 4], "exp": "IP đích luôn là IP của Host C (end-to-end). MAC đích thay đổi theo từng chặng (hop-by-hop), nên trước khi tới router, MAC đích là MAC của cổng E0 trên Router (Default Gateway)."}, {"id": "CK-79", "src": "exam", "topic": "Transport", "q": "Acknowledgment Number trong TCP có ý nghĩa gì? (Chọn 2)", "opts": ["Xác định địa chỉ IP nguồn.", "Cho biết byte kế tiếp mà bên nhận mong đợi.", "Xác nhận dữ liệu đã nhận thành công.", "Xác định kích thước cửa sổ.", "Định danh phiên TCP."], "ans": [1, 2], "exp": "TCP dùng Cumulative ACK: ACK Number vừa xác nhận đã nhận đủ các byte trước đó, vừa cho biết số thứ tự của byte tiếp theo mà bên nhận đang chờ."}, {"id": "CK-80", "src": "exam", "topic": "Network", "q": "Những phát biểu đúng về tầng mạng là: (Chọn 4)", "opts": ["Tầng mạng chịu trách nhiệm chuyển tiếp gói tin giữa các mạng.", "IPv4 và IPv6 là các giao thức của tầng mạng.", "ICMP hoạt động cùng tầng với IP.", "Router là thiết bị hoạt động chủ yếu ở tầng mạng.", "HTTP là giao thức của tầng mạng."], "ans": [0, 1, 2, 3], "exp": "IPv4, IPv6, ICMP và Router đều thuộc tầng Network; HTTP là giao thức tầng Application."}, {"id": "MR-01", "src": "new", "topic": "Tổng quan", "q": "Một gói tin dài 1500 byte được truyền trên liên kết có băng thông 10 Mbps. Transmission Delay (D_trans) của gói tin này là bao nhiêu?", "opts": ["0.15 ms", "1.2 ms", "1.5 ms", "12 ms"], "ans": [1], "exp": "L = 1500 byte × 8 = 12.000 bit. R = 10 Mbps = 10^7 bps. D_trans = L / R = 12.000 / 10^7 = 0.0012 s = 1.2 ms."}, {"id": "MR-02", "src": "new", "topic": "Tổng quan", "q": "Hai nút mạng cách nhau 2000 km nối bằng cáp quang có tốc độ lan truyền tín hiệu s = 2×10^8 m/s. Propagation Delay (D_prop) bằng bao nhiêu?", "opts": ["1 ms", "10 ms", "20 ms", "100 ms"], "ans": [1], "exp": "d = 2000 km = 2×10^6 m. D_prop = d / s = (2×10^6) / (2×10^8) = 0.01 s = 10 ms."}, {"id": "MR-03", "src": "new", "topic": "Tổng quan", "q": "Một kết nối từ Server đến Client đi qua 3 liên kết: liên kết phía Server Rs = 20 Mbps, liên kết lõi R = 100 Mbps (đang chia sẻ công bằng cho 10 kết nối), liên kết phía Client Rc = 15 Mbps. Thông lượng (Throughput) trung bình của mỗi kết nối là:", "opts": ["20 Mbps", "15 Mbps", "10 Mbps", "100 Mbps"], "ans": [2], "exp": "Throughput = min(Rs, Rc, R/10) = min(20, 15, 100/10) = min(20, 15, 10) = 10 Mbps (liên kết cổ chai nằm ở đường lõi)."}, {"id": "MR-04", "src": "new", "topic": "Tổng quan", "q": "Nguyên nhân trực tiếp gây ra hiện tượng mất gói tin (Packet Loss) tại một router là gì?", "opts": ["Tốc độ lan truyền ánh sáng trong cáp quang quá chậm.", "Gói tin đến khi hàng đợi (buffer) của cổng ra tại router đã đầy.", "Router không hỗ trợ giao thức HTTP.", "Khoảng cách giữa hai router lớn hơn 100m."], "ans": [1], "exp": "Hàng đợi (buffer) tại mỗi liên kết của router có dung lượng hữu hạn; khi gói tin đến lúc buffer đầy, router buộc phải hủy (drop) gói tin đó."}, {"id": "MR-05", "src": "new", "topic": "Tổng quan", "q": "Phân biệt các kiểu truyền dữ liệu trong mạng, phát biểu nào đúng? (Chọn 3)", "opts": ["Unicast là truyền từ 1 nút đến 1 nút đích duy nhất.", "Broadcast là truyền từ 1 nút đến tất cả các nút trong cùng một vùng mạng.", "Multicast là truyền từ 1 nút đến một nhóm các nút đã đăng ký.", "Anycast là truyền đồng thời đến tất cả mọi thiết bị trên Internet."], "ans": [0, 1, 2], "exp": "Unicast (1→1), Broadcast (1→tất cả trong vùng mạng), Multicast (1→1 nhóm). Anycast là truyền từ 1 nút đến 1 nút bất kỳ (thường gần nhất) trong một nhóm."}, {"id": "MR-06", "src": "new", "topic": "OSI & TCP/IP", "q": "Thứ tự đúng tên đơn vị dữ liệu (PDU) khi đi từ tầng Application xuống tầng Physical trong quá trình đóng gói (Encapsulation) là:", "opts": ["Message → Packet → Segment → Frame → Bits", "Message → Segment → Packet → Frame → Bits", "Segment → Message → Frame → Packet → Bits", "Frame → Packet → Segment → Message → Bits"], "ans": [1], "exp": "Application: Message → Transport: Segment → Network: Packet (Datagram) → Data Link: Frame → Physical: Bits."}, {"id": "MR-07", "src": "new", "topic": "OSI & TCP/IP", "q": "Gói tin đi từ Host A → Switch 1 → Router R1 → Router R2 → Switch 2 → Host B (không có NAT). Khi gói tin di chuyển trên chặng giữa R1 và R2, phát biểu nào đúng? (Chọn 2)", "opts": ["Địa chỉ IP nguồn là IP của Host A, IP đích là IP của Host B.", "Địa chỉ IP nguồn là IP của R1, IP đích là IP của R2.", "Địa chỉ MAC nguồn là MAC cổng ra của R1, MAC đích là MAC cổng vào của R2.", "Địa chỉ MAC nguồn là MAC của Host A, MAC đích là MAC của Host B."], "ans": [0, 2], "exp": "Không có NAT thì IP nguồn/đích giữ nguyên (Host A → Host B) suốt hành trình. Địa chỉ MAC được đóng gói mới ở từng chặng link (R1 → R2)."}, {"id": "MR-08", "src": "new", "topic": "OSI & TCP/IP", "q": "Trong mô hình OSI 7 tầng, 3 tầng nào được gộp chung thành tầng Application trong mô hình TCP/IP?", "opts": ["Transport, Network, Data Link", "Application, Presentation, Session", "Session, Transport, Network", "Data Link, Physical, Network"], "ans": [1], "exp": "Mô hình TCP/IP gộp 3 tầng trên của OSI (Application, Presentation, Session) thành duy nhất tầng Application."}, {"id": "MR-09", "src": "new", "topic": "IP & Subnetting", "q": "Cho địa chỉ IP 172.29.217.10/19. Địa chỉ đường mạng (Network Address) và Broadcast của mạng này là: (Chọn 2)", "opts": ["Network Address: 172.29.192.0", "Network Address: 172.29.217.0", "Broadcast Address: 172.29.223.255", "Broadcast Address: 172.29.255.255"], "ans": [0, 2], "exp": "/19 = 8 + 8 + 3 → octet 3 có 5 bit host → bước nhảy 2^5 = 32 (các block: 0, 32, 64, 96, 128, 160, 192, 224). Số 217 nằm trong [192..223] → NetID: 172.29.192.0, Broadcast: 172.29.223.255."}, {"id": "MR-10", "src": "new", "topic": "IP & Subnetting", "q": "Trong các địa chỉ sau, địa chỉ nào KHÔNG PHẢI là địa chỉ IP Private theo chuẩn RFC 1918? (Chọn 2)", "opts": ["10.0.5.12", "172.32.0.1", "172.20.10.5", "192.168.0.254", "172.15.10.1"], "ans": [1, 4], "exp": "Dải Private lớp B chỉ từ 172.16.0.0 đến 172.31.255.255. Vì vậy 172.15.10.1 và 172.32.0.1 đều là Public IP!"}, {"id": "MR-11", "src": "new", "topic": "IP & Subnetting", "q": "Một liên kết điểm-điểm (Point-to-Point) giữa hai router chỉ cần đúng 2 địa chỉ IP khả dụng. Prefix Length nào tiết kiệm không gian địa chỉ nhất?", "opts": ["/28", "/29", "/30", "/27"], "ans": [2], "exp": "/30 có 2 bit host → 2^2 - 2 = 2 địa chỉ host khả dụng, vừa khít cho kết nối 2 router."}, {"id": "MR-12", "src": "new", "topic": "IP & Subnetting", "q": "Công ty được cấp mạng 192.168.10.0/24 và muốn chia VLSM cho 2 phòng: Phòng A cần 100 máy, Phòng B cần 50 máy. Cặp subnet hợp lệ (không chồng lấn) là:", "opts": ["Phòng A: 192.168.10.0/25; Phòng B: 192.168.10.128/26", "Phòng A: 192.168.10.0/26; Phòng B: 192.168.10.64/26", "Phòng A: 192.168.10.0/25; Phòng B: 192.168.10.64/26", "Phòng A: 192.168.10.0/24; Phòng B: 192.168.10.128/25"], "ans": [0], "exp": "Chia từ mạng lớn nhất trước: 100 máy cần /25 (126 host: .0–.127). Tiếp theo 50 máy cần /26 (62 host), bắt đầu từ .128 → 192.168.10.128/26 (.128–.191)."}, {"id": "MR-13", "src": "new", "topic": "IP & Subnetting", "q": "Địa chỉ 192.168.5.127/25 có thể gán làm địa chỉ IP cho một máy tính (host) thông thường không?", "opts": ["Có, vì nó nằm trong dải Private IP.", "Không, vì đây là địa chỉ Broadcast của mạng 192.168.5.0/25.", "Không, vì đây là địa chỉ Network ID.", "Có, vì /25 có bước nhảy là 256."], "ans": [1], "exp": "Mạng 192.168.5.0/25 có phạm vi từ .0 đến .127, nên .127 có toàn bộ 7 bit host bằng 1 → là địa chỉ Broadcast, không gán cho host được."}, {"id": "MR-14", "src": "new", "topic": "IP & Subnetting", "q": "Địa chỉ 127.0.0.1 thuộc loại địa chỉ đặc biệt nào?", "opts": ["Broadcast Address", "Multicast Address", "Loopback Address", "Default Route"], "ans": [2], "exp": "Toàn bộ dải 127.0.0.0/8 là địa chỉ Loopback dùng để kiểm tra chồng giao thức mạng nội bộ trên chính máy tính đó."}, {"id": "MR-15", "src": "new", "topic": "Application", "q": "Một trang web gồm 1 file HTML gốc và 5 ảnh nhỏ cùng trên 1 server. Bỏ qua thời gian truyền file (chỉ tính RTT). So sánh Non-persistent HTTP (không song song) và Persistent HTTP (HTTP/1.1), số RTT cần thiết tương ứng là:", "opts": ["Non-persistent: 12 RTT; Persistent: 7 RTT", "Non-persistent: 6 RTT; Persistent: 2 RTT", "Non-persistent: 12 RTT; Persistent: 2 RTT (nếu pipelining) hoặc 7 RTT (tuần tự)", "Cả hai đều tốn đúng 2 RTT"], "ans": [2], "exp": "Non-persistent mở TCP mới cho từng object: 6 object × 2 RTT = 12 RTT. Persistent chỉ mở TCP 1 lần (1 RTT) + 1 RTT lấy HTML + 5 RTT (tuần tự) hoặc 1 RTT (pipelining) cho 5 ảnh."}, {"id": "MR-16", "src": "new", "topic": "Application", "q": "Trong DNS, bản ghi nào dùng để ánh xạ một tên bí danh (alias, VD: www.example.com) sang tên miền chính thức (canonical name)?", "opts": ["A", "MX", "NS", "CNAME", "PTR"], "ans": [3], "exp": "CNAME (Canonical Name) dùng để ánh xạ tên alias sang tên thật; A ánh xạ tên→IPv4; MX chỉ mail server; NS chỉ name server; PTR phân giải ngược IP→tên."}, {"id": "MR-17", "src": "new", "topic": "Application", "q": "Giao thức DHCP sử dụng cặp số hiệu cổng (Port) và giao thức tầng Transport nào?", "opts": ["TCP port 67 (Server) và 68 (Client)", "UDP port 67 (Server) và 68 (Client)", "UDP port 53 (Server) và 54 (Client)", "TCP port 80 và 443"], "ans": [1], "exp": "DHCP chạy trên UDP: Server lắng nghe port 67, Client dùng port 68."}, {"id": "MR-18", "src": "new", "topic": "Application", "q": "Tại sao gói tin DHCP Discover đầu tiên của client phải gửi dưới dạng Broadcast (255.255.255.255)?", "opts": ["Vì client chưa biết địa chỉ IP của chính mình và chưa biết địa chỉ IP của DHCP Server.", "Vì DHCP chạy trên giao thức TCP.", "Để mã hóa địa chỉ IP mới cấp.", "Để router chuyển tiếp gói DHCP qua Internet."], "ans": [0], "exp": "Khi mới vào mạng, client chưa có IP (dùng 0.0.0.0) và không biết IP của DHCP Server nên phải gửi Broadcast trong LAN để tìm DHCP Server."}, {"id": "MR-19", "src": "new", "topic": "Application", "q": "Một UDP Server lắng nghe trên port 9876 đang nhận gói tin đồng thời từ 5 client khác nhau. Tại server, có bao nhiêu UDP socket được dùng để nhận dữ liệu từ cả 5 client này?", "opts": ["1", "5", "6", "10"], "ans": [0], "exp": "Khác với TCP (mỗi client tạo 1 connection socket mới), UDP không kết nối và phân kênh chỉ dựa vào (Dest IP, Dest Port), nên tất cả 5 client đều gửi vào CÙNG 1 UDP socket duy nhất."}, {"id": "MR-20", "src": "new", "topic": "Application", "q": "Trong lập trình TCP Socket phía Server, thứ tự gọi các hàm hệ thống chuẩn để bắt đầu nhận kết nối từ Client là:", "opts": ["socket() → connect() → listen() → accept()", "socket() → bind() → listen() → accept()", "bind() → socket() → accept() → listen()", "listen() → bind() → socket() → send()"], "ans": [1], "exp": "TCP Server gọi lần lượt: socket() tạo socket → bind() gắn IP/Port → listen() mở hàng đợi lắng nghe → accept() chấp nhận kết nối và tạo socket mới cho client."}, {"id": "MR-21", "src": "new", "topic": "Application", "q": "Trên Windows, để trả lại địa chỉ IP đang thuê từ DHCP Server và xin cấp mới, người dùng gõ lần lượt cặp lệnh nào?", "opts": ["ping /release rồi ping /renew", "ipconfig /release rồi ipconfig /renew", "tracert /release rồi tracert /renew", "arp -d rồi arp -a"], "ans": [1], "exp": "Slide Chương 3.2: ipconfig /release (hủy/trả IP đang thuê), ipconfig /renew (xin cấp IP mới), ipconfig /all (xem toàn bộ cấu hình)."}, {"id": "MR-22", "src": "new", "topic": "Transport", "q": "Trong tiến hóa giao thức RDT, phiên bản rdt2.2 khác rdt2.1 ở điểm cốt lõi nào?", "opts": ["rdt2.2 thêm bộ đếm thời gian (Timer) để xử lý mất gói.", "rdt2.2 bỏ gói tin NAK, thay bằng việc gửi ACK kèm số thứ tự gói nhận đúng gần nhất (dùng Duplicate ACK để báo lỗi).", "rdt2.2 không cần dùng Checksum nữa.", "rdt2.2 truyền song song nhiều gói tin (Pipelining)."], "ans": [1], "exp": "rdt2.2 là giao thức NAK-free: bên nhận gửi ACK kèm seq# của gói đúng cuối cùng; nếu bên gửi nhận ACK trùng (Duplicate ACK) thì hiểu gói vừa gửi bị lỗi và gửi lại."}, {"id": "MR-23", "src": "new", "topic": "Transport", "q": "Trong giao thức Selective Repeat (SR), nếu trường Sequence Number có k = 3 bit (số thứ tự từ 0 đến 7), kích thước cửa sổ tối đa (Window Size N) để tránh nhầm lẫn giữa gói cũ và gói mới là bao nhiêu?", "opts": ["8", "7", "4", "3"], "ans": [2], "exp": "Điều kiện bắt buộc của Selective Repeat là N <= 2^(k-1). Với k = 3 → N <= 2^2 = 4. (Nếu là Go-Back-N thì N <= 2^k - 1 = 7)."}, {"id": "MR-24", "src": "new", "topic": "Transport", "q": "Host A gửi 2 segment TCP liên tiếp cho Host B: Segment 1 có Seq = 100 (mang 20 byte data), Segment 2 có Seq = 120 (mang 30 byte data). Giả sử cả hai đến B an toàn và đúng thứ tự, gói ACK mà B gửi lại sau khi nhận đủ 2 segment sẽ mang giá trị ACK Number bằng:", "opts": ["120", "130", "150", "151"], "ans": [2], "exp": "Segment 1 gồm byte 100..119; Segment 2 gồm byte 120..149. Byte kế tiếp mà B mong đợi là 120 + 30 = 150 → ACK = 150."}, {"id": "MR-25", "src": "new", "topic": "Transport", "q": "Host A gửi liên tiếp 4 segment: Seq=92 (8B), Seq=100 (20B), Seq=120 (30B), Seq=150 (40B). Nếu segment Seq=100 bị mất, còn các segment khác đến B bình thường, thì sau khi nhận Seq=120 và Seq=150, Host B sẽ gửi các gói ACK mang giá trị nào?", "opts": ["ACK=150 và ACK=190", "Cả hai đều là ACK=100 (Duplicate ACKs)", "NAK=100", "ACK=120 và ACK=150"], "ans": [1], "exp": "TCP dùng Cumulative ACK: vì thiếu các byte từ 100..119, nên dù nhận được 120..149 và 150..189, Host B vẫn liên tục gửi ACK=100 để báo đang thiếu từ byte 100."}, {"id": "MR-26", "src": "new", "topic": "Transport", "q": "Trong quá trình bắt tay 3 bước (3-Way Handshake) của TCP, Client gửi SYN (Seq = 1000). Server phản hồi SYN-ACK (Seq = 5000, ACK = ?). Sau đó Client gửi ACK (Seq = ?, ACK = ?). Các giá trị đúng lần lượt là:", "opts": ["ACK=1000; Seq=1000, ACK=5000", "ACK=1001; Seq=1001, ACK=5001", "ACK=1001; Seq=1000, ACK=5000", "ACK=5001; Seq=1001, ACK=1001"], "ans": [1], "exp": "Cờ SYN tiêu tốn 1 số thứ tự: Server trả ACK = 1000 + 1 = 1001; sau đó Client trả Seq = 1001 và ACK = 5000 + 1 = 5001."}, {"id": "MR-27", "src": "new", "topic": "Transport", "q": "Trong cơ chế TCP Flow Control, nếu bộ đệm nhận của Host B đầy hoàn toàn, Host B sẽ gửi thông báo Window Size (rwnd) = 0 về cho Host A. Khi đó điều gì xảy ra?", "opts": ["Host A lập tức đóng kết nối bằng cờ FIN.", "Host A tạm dừng gửi dữ liệu lớn, định kỳ gửi gói thăm dò nhỏ để biết khi nào rwnd > 0 trở lại.", "Host A chuyển sang dùng giao thức UDP.", "Host A tiếp tục gửi hết dữ liệu với tốc độ tối đa."], "ans": [1], "exp": "Khi rwnd = 0, bên gửi bị khóa tạm thời và định kỳ gửi gói probe 1 byte để tránh deadlock (trường hợp gói cập nhật rwnd > 0 từ B bị mất)."}, {"id": "MR-28", "src": "new", "topic": "Transport", "q": "Những phát biểu nào đúng về cấu trúc UDP Header? (Chọn 2)", "opts": ["Kích thước cố định là 8 byte.", "Gồm 4 trường: Source Port, Dest Port, Length, Checksum.", "Kích thước tối thiểu là 20 byte.", "Có chứa trường Sequence Number và Window Size."], "ans": [0, 1], "exp": "UDP Header cực gọn chỉ 8 byte gồm 4 trường mỗi trường 2 byte: Source Port, Dest Port, Length, Checksum. Header 20 byte có Seq/Window Size là của TCP."}, {"id": "MR-29", "src": "new", "topic": "Transport", "q": "So sánh quá trình Demultiplexing giữa UDP và TCP, phát biểu nào đúng? (Chọn 2)", "opts": ["UDP phân kênh dựa trên bộ 2 giá trị: (Destination IP, Destination Port).", "TCP phân kênh dựa trên bộ 4 giá trị: (Source IP, Source Port, Destination IP, Destination Port).", "Cả TCP và UDP đều chỉ nhìn vào Destination Port để phân kênh.", "Hai gói TCP từ hai client khác nhau tới cùng server port 80 sẽ được giao vào cùng một connection socket."], "ans": [0, 1], "exp": "UDP demux dùng (Dest IP, Dest Port) nên đi vào cùng 1 socket; TCP demux dùng đủ 4-tuple nên mỗi client có 1 connection socket riêng biệt."}, {"id": "MR-30", "src": "new", "topic": "Network", "q": "Một IPv4 Datagram có tổng chiều dài (Total Length) là 3000 byte (trong đó Header 20 byte, Data 2980 byte) đi qua liên kết có MTU = 1500 byte. Thông số của mảnh thứ 2 (Fragment 2) là:", "opts": ["Data = 1480B, MF = 1, Offset = 185", "Data = 1480B, MF = 0, Offset = 185", "Data = 1480B, MF = 1, Offset = 1480", "Data = 1500B, MF = 1, Offset = 185"], "ans": [0], "exp": "Tổng data 2980B, mỗi mảnh tối đa 1480B → cần 3 mảnh (1480 + 1480 + 20). Mảnh 2 chưa phải mảnh cuối nên MF = 1; Offset = 1480 / 8 = 185."}, {"id": "MR-31", "src": "new", "topic": "Network", "q": "Khi thực hiện định tuyến động (Dynamic Routing), sự khác biệt chính giữa giao thức Distance Vector (VD: RIP) và Link State (VD: OSPF) là: (Chọn 2)", "opts": ["Distance Vector gửi định kỳ toàn bộ bảng định tuyến cho các router láng giềng.", "Link State chỉ gửi thông tin trạng thái liên kết (LSA) khi mạng có thay đổi.", "Distance Vector sử dụng thuật toán Dijkstra trên toàn bộ đồ thị mạng.", "Link State chỉ dựa vào số hop (hop count) và gửi bảng định tuyến mỗi 30 giây."], "ans": [0, 1], "exp": "Slide Chương 3.4: Distance Vector (RIP) gửi định kỳ toàn bảng định tuyến cho láng giềng; Link State (OSPF) phát tán trạng thái liên kết khi có thay đổi và chạy Dijkstra."}, {"id": "MR-32", "src": "new", "topic": "Network", "q": "Router có bảng chuyển tiếp gồm: 10.1.0.0/16 → Port 1; 10.1.128.0/17 → Port 2; 10.1.192.0/18 → Port 3; 0.0.0.0/0 → Port 4. Gói tin có đích 10.1.130.5 sẽ đi ra cổng nào?", "opts": ["Port 1", "Port 2", "Port 3", "Port 4"], "ans": [1], "exp": "10.1.192.0/18 gồm 10.1.192.0–10.1.255.255 (không khớp 130). 10.1.128.0/17 gồm 10.1.128.0–10.1.255.255 (khớp 17 bit). Khớp dài nhất là /17 → Port 2."}, {"id": "MR-33", "src": "new", "topic": "Network", "q": "Lệnh Traceroute xác định được địa chỉ IP và độ trễ của từng router trung gian trên đường tới đích bằng cách nào?", "opts": ["Gửi ARP Request tới từng router dọc đường.", "Gửi các gói thăm dò với giá trị TTL tăng dần (1, 2, 3...) và nhận lại thông điệp ICMP TTL Expired từ mỗi router.", "Đọc trực tiếp bảng định tuyến của tất cả router trên Internet.", "Thiết lập kết nối TCP 3 bước với từng router."], "ans": [1], "exp": "Traceroute gửi 3 gói thăm dò với TTL=1, rồi TTL=2, TTL=3... Router thứ i giảm TTL về 0, hủy gói và gửi lại ICMP Type 11 (TTL Expired) kèm IP của nó."}, {"id": "MR-34", "src": "new", "topic": "Network", "q": "Một công ty muốn cho phép người dùng bên ngoài Internet truy cập vào Web Server nội bộ (192.168.1.100:80) đặt sau NAT Router có IP công cộng 203.162.1.5. Cần cấu hình loại NAT nào?", "opts": ["Dynamic NAT", "Overloading NAT (PAT)", "Port Forwarding (Static / Overlapping NAT ánh xạ 203.162.1.5:80 ↔ 192.168.1.100:80)", "DHCP Relay"], "ans": [2], "exp": "Để publish một dịch vụ nội bộ cho bên ngoài chủ động kết nối vào, cần ánh xạ cố định <Public IP, Port> ↔ <Local IP, Port> (Port Forwarding / Overlapping NAT)."}, {"id": "MR-35", "src": "new", "topic": "Network", "q": "Những trường hợp nào sau đây router/host KHÔNG gửi thông điệp báo lỗi ICMP? (Chọn 2)", "opts": ["Bản thân gói tin gặp lỗi lại là một thông điệp ICMP báo lỗi.", "Gói tin gặp lỗi là gói Broadcast hoặc Multicast.", "Gói tin bị hết thời gian sống (TTL = 0).", "Cổng UDP đích không có tiến trình nào lắng nghe."], "ans": [0, 1], "exp": "Slide Chương 3.4 trang 44: Không gửi ICMP cho bản thân gói ICMP lỗi, gói Broadcast/Multicast, hoặc các mảnh không phải mảnh đầu tiên (để tránh bão gói tin)."}, {"id": "MR-36", "src": "new", "topic": "Data Link & Devices", "q": "Chuỗi dữ liệu 7 bit là 1011010. Nếu sử dụng Even Parity (bit chẵn lẻ 1 chiều theo mô hình chẵn), bit parity cần thêm vào cuối là:", "opts": ["0", "1", "10", "Không xác định được"], "ans": [0], "exp": "Trong 1011010 đã có 4 bit 1 (số chẵn). Với Even Parity, tổng số bit 1 phải là chẵn nên thêm bit parity = 0."}, {"id": "MR-37", "src": "new", "topic": "Data Link & Devices", "q": "So sánh khả năng phát hiện và sửa lỗi của các kỹ thuật tầng Data Link, phát biểu nào đúng? (Chọn 3)", "opts": ["Parity 1 chiều chỉ phát hiện được số bit lỗi lẻ và không sửa được lỗi.", "Parity 2 chiều có thể phát hiện và sửa được 1 bit lỗi.", "CRC được sử dụng phổ biến trong Ethernet Frame vì phát hiện lỗi chuỗi bit rất mạnh.", "Parity 1 chiều có thể phát hiện mọi trường hợp bị lỗi 2 bit."], "ans": [0, 1, 2], "exp": "Nếu xảy ra 2 bit lỗi (số chẵn), tổng số bit 1 vẫn giữ nguyên tính chẵn/lẻ nên Parity 1 chiều KHÔNG phát hiện được (D sai)."}, {"id": "MR-38", "src": "new", "topic": "Data Link & Devices", "q": "Cho hai số nhị phân 4 bit: 1110 và 0110. Kết quả phép cộng Checksum (cộng có nhớ vòng wraparound rồi lấy bù 1) là:", "opts": ["0101", "1010", "0100", "1011"], "ans": [1], "exp": "1110 + 0110 = 10100 → cộng bit nhớ vòng 1 vào 0100 được 0101 → lấy bù 1 (đảo toàn bộ bit) được 1010."}, {"id": "MR-39", "src": "new", "topic": "Data Link & Devices", "q": "Tại sao mạng Ethernet có dây (IEEE 802.3) dùng CSMA/CD còn mạng WiFi (IEEE 802.11) dùng CSMA/CA?", "opts": ["Vì WiFi không cần kiểm tra đường truyền rảnh hay bận.", "Vì trong môi trường không dây khó vừa phát vừa thu để phát hiện đụng độ (và có vấn đề nút ẩn), nên WiFi dùng cơ chế tránh đụng độ (CA) thay vì phát hiện (CD).", "Vì CSMA/CD chỉ hoạt động ở tầng mạng.", "Vì WiFi dùng cáp quang."], "ans": [1], "exp": "Tín hiệu phát không dây mạnh hơn rất nhiều tín hiệu thu về khiến card WiFi khó tự nghe đụng độ như trên dây đồng; ngoài ra còn có bài toán Hidden Terminal nên phải dùng CSMA/CA."}, {"id": "MR-40", "src": "new", "topic": "Data Link & Devices", "q": "Khi Host A (192.168.1.10/24) muốn gửi gói tin cho Host B (10.0.0.5/24) ở mạng khác, Host A sẽ gửi ARP Request để hỏi địa chỉ MAC của thiết bị nào?", "opts": ["Địa chỉ MAC của Host B (10.0.0.5).", "Địa chỉ MAC của Default Gateway (Router nối với mạng 192.168.1.0/24).", "Địa chỉ MAC của Switch kết nối với A.", "Không cần gửi ARP."], "ans": [1], "exp": "ARP chỉ hoạt động trong cùng mạng LAN. Vì Host B ở mạng khác, Host A phải đóng Frame gửi tới Default Gateway nên sẽ ARP để tìm MAC của Default Gateway."}, {"id": "MR-41", "src": "new", "topic": "Data Link & Devices", "q": "Một mạng gồm 1 Router có 2 cổng: Cổng 1 nối với Switch (Switch này nối 3 PC và 1 Hub đang gắn 4 PC); Cổng 2 nối trực tiếp với 1 Server. (Không chia VLAN). Tổng số Collision Domain (CD) và Broadcast Domain (BD) là:", "opts": ["6 CD và 2 BD", "10 CD và 2 BD", "2 CD và 2 BD", "6 CD và 1 BD"], "ans": [0], "exp": "Mỗi cổng Router là 1 BD → 2 BD. Đếm CD: trên Switch có 3 cổng nối 3 PC (3 CD) + 1 cổng nối Hub (cả Hub & 4 PC chỉ là 1 CD) + 1 cổng nối Router (1 CD) + cổng 2 của Router nối Server (1 CD) = 6 CD."}, {"id": "MR-42", "src": "new", "topic": "Data Link & Devices", "q": "Về các loại phương tiện truyền dẫn hữu tuyến, phát biểu nào đúng? (Chọn 3)", "opts": ["Cáp xoắn đôi UTP (Cat5/Cat5e) có chiều dài tối đa chuẩn là 100m và dùng đầu nối RJ-45.", "Việc xoắn hai dây dẫn thành cặp giúp giảm nhiễu xuyên âm (crosstalk).", "Cáp quang truyền bằng sóng ánh sáng nên không bị nhiễu điện từ (EMI) và truyền xa nhiều km.", "Cáp đồng trục ThinNet (10BASE2) có tốc độ nhanh hơn cáp quang Single-mode."], "ans": [0, 1, 2], "exp": "UTP tối đa 100m (RJ-45), xoắn cặp để chống nhiễu crosstalk; cáp quang dùng ánh sáng (LED cho multi-mode, LASER cho single-mode) không bị nhiễu điện từ và xa nhất."}, {"id": "MR-43", "src": "new", "topic": "Data Link & Devices", "q": "Thiết bị mạng nào hoạt động ở tầng 1 (Physical) chỉ có chức năng khuếch đại/tái sinh tín hiệu để kéo dài khoảng cách cáp mà không xử lý nội dung gói tin?", "opts": ["Switch", "Router", "Repeater", "Bridge"], "ans": [2], "exp": "Repeater (tầng 1) nhận tín hiệu suy hao, khuếch đại/tái sinh rồi đẩy sang nhánh còn lại mà không phân tích Frame hay Packet."}, {"id": "MR-44", "src": "new", "topic": "Data Link & Devices", "q": "Một Switch ban đầu có bảng MAC rỗng. Máy A (Port 1) gửi Frame cho Máy B (Port 2), sau đó Máy B gửi Frame trả lời cho Máy A. Phát biểu nào đúng? (Chọn 2)", "opts": ["Frame đầu tiên (A → B) bị Switch Flood ra tất cả các cổng trừ Port 1.", "Frame thứ hai (B → A) chỉ được gửi ra đúng Port 1 (không Flood).", "Cả hai Frame đều bị Flood ra tất cả các cổng.", "Sau 2 Frame trên, bảng MAC chỉ lưu mỗi địa chỉ của A."], "ans": [0, 1], "exp": "Frame 1: Switch học A→Port 1, chưa biết B nên Flood. Frame 2: Switch học B→Port 2, đã biết A→Port 1 nên chuyển thẳng ra Port 1."}, {"id": "MR-45", "src": "new", "topic": "Data Link & Devices", "q": "Trong các chế độ chuyển mạch của Switch, chế độ nào kiểm tra toàn bộ nội dung Frame (bao gồm kiểm lỗi CRC) trước khi chuyển tiếp nên đảm bảo chính xác nhất?", "opts": ["Cut-through", "Store-and-forward", "Fragment-free", "Best-effort"], "ans": [1], "exp": "Slide Chương 5 trang 19: Store-and-forward đọc hết nội dung gói tin và kiểm lỗi nên chính xác nhất; Cut-through chỉ đọc 14 byte đầu nên nhanh hơn nhưng không phát hiện được gói lỗi."}];
+const LETTERS = ['A','B','C','D','E','F'];
+let mode = 'practice';
+let list = [...BANK];
+let idx = 0;
+let userSel = {};     // id -> Set of indices
+let checked = {};     // id -> true/false (isCorrect)
+let wrongStore = new Set(JSON.parse(localStorage.getItem('mmt_wrong') || '[]'));
+let examSubmitted = false;
+let timerId = null;
+let secLeft = 70 * 60;
+
+function saveWrong() {
+  localStorage.setItem('mmt_wrong', JSON.stringify([...wrongStore]));
+}
+
+function eqSet(a, bArr) {
+  if (a.size !== bArr.length) return false;
+  return bArr.every(x => a.has(x));
+}
+
+function setMode(m) {
+  mode = m;
+  clearInterval(timerId);
+  document.getElementById('btnPractice').classList.toggle('active', m === 'practice');
+  document.getElementById('btnExam').classList.toggle('active', m === 'exam');
+  document.getElementById('practiceControls').style.display = m === 'practice' ? 'flex' : 'none';
+  document.getElementById('examBanner').style.display = m === 'exam' ? 'block' : 'none';
+  document.getElementById('timerBox').style.display = m === 'exam' ? 'inline-block' : 'none';
+  document.getElementById('examSubmitWrap').style.display = m === 'exam' ? 'block' : 'none';
+  document.getElementById('examScoreBox').style.display = 'none';
+  document.getElementById('btnCheck').style.display = m === 'practice' ? 'inline-block' : 'none';
+
+  userSel = {};
+  checked = {};
+  examSubmitted = false;
+  idx = 0;
+
+  if (m === 'exam') {
+    list = [...BANK].sort(() => Math.random() - 0.5).slice(0, 80);
+    secLeft = 70 * 60;
+    updateTimer();
+    timerId = setInterval(() => {
+      secLeft--;
+      updateTimer();
+      if (secLeft <= 0) submitExam();
+    }, 1000);
+  } else {
+    applyFilter();
+    return;
+  }
+  render();
+}
+
+function updateTimer() {
+  const m = String(Math.floor(secLeft / 60)).padStart(2, '0');
+  const s = String(secLeft % 60).padStart(2, '0');
+  document.getElementById('timerBox').textContent = m + ':' + s;
+}
+
+function applyFilter() {
+  const t = document.getElementById('selTopic').value;
+  const s = document.getElementById('selSrc').value;
+  list = BANK.filter(q => {
+    if (t !== 'ALL' && q.topic !== t) return false;
+    if (s === 'exam' && q.src !== 'exam') return false;
+    if (s === 'new' && q.src !== 'new') return false;
+    if (s === 'wrong' && !wrongStore.has(q.id)) return false;
+    return true;
+  });
+  idx = 0;
+  render();
+}
+
+function shuffleCurrent() {
+  list = [...list].sort(() => Math.random() - 0.5);
+  idx = 0;
+  render();
+}
+
+function resetProgress() {
+  userSel = {};
+  checked = {};
+  idx = 0;
+  render();
+}
+
+function toggleOpt(optIdx) {
+  const q = list[idx];
+  if (!q) return;
+  if (mode === 'practice' && q.id in checked) return;
+  if (mode === 'exam' && examSubmitted) return;
+
+  if (!userSel[q.id]) userSel[q.id] = new Set();
+  const isMulti = q.ans.length > 1;
+  if (isMulti) {
+    if (userSel[q.id].has(optIdx)) userSel[q.id].delete(optIdx);
+    else userSel[q.id].add(optIdx);
+  } else {
+    userSel[q.id] = new Set([optIdx]);
+    if (mode === 'practice') {
+      checkCurrent();
+      return;
+    }
+  }
+  render();
+}
+
+function checkCurrent() {
+  const q = list[idx];
+  if (!q) return;
+  const sel = userSel[q.id] || new Set();
+  if (sel.size === 0) { alert('Vui lòng chọn ít nhất 1 đáp án!'); return; }
+  const ok = eqSet(sel, q.ans);
+  checked[q.id] = ok;
+  if (ok) wrongStore.delete(q.id);
+  else wrongStore.add(q.id);
+  saveWrong();
+  render();
+}
+
+function submitExam() {
+  clearInterval(timerId);
+  examSubmitted = true;
+  let okCount = 0;
+  list.forEach(q => {
+    const sel = userSel[q.id] || new Set();
+    const ok = eqSet(sel, q.ans);
+    checked[q.id] = ok;
+    if (ok) { okCount++; wrongStore.delete(q.id); }
+    else wrongStore.add(q.id);
+  });
+  saveWrong();
+  const score10 = ((okCount / list.length) * 10).toFixed(2);
+  const box = document.getElementById('examScoreBox');
+  box.innerHTML = `<strong>Kết quả: ${okCount} / ${list.length} câu</strong><br><span style="font-size:1.3rem;font-weight:800;">Điểm: ${score10} / 10</span>`;
+  box.style.display = 'block';
+  document.getElementById('examSubmitWrap').style.display = 'none';
+  render();
+}
+
+function prevQ() { if (idx > 0) { idx--; render(); } }
+function nextQ() { if (idx < list.length - 1) { idx++; render(); } }
+function goQ(i) { idx = i; render(); }
+
+function render() {
+  const area = document.getElementById('qArea');
+  if (list.length === 0) {
+    area.innerHTML = '<p style="color:var(--muted); padding:20px 0;">Không có câu hỏi nào khớp bộ lọc (bạn chưa có câu sai hoặc hãy đổi bộ lọc).</p>';
+    document.getElementById('numGrid').innerHTML = '';
+    return;
+  }
+  const q = list[idx];
+  const sel = userSel[q.id] || new Set();
+  const isChecked = (q.id in checked);
+  const showResult = (mode === 'practice' && isChecked) || (mode === 'exam' && examSubmitted);
+  const isMulti = q.ans.length > 1;
+
+  let html = `
+    <div class="q-meta">
+      <span class="tag ${q.src === 'exam' ? 'tag-exam' : 'tag-new'}">${q.src === 'exam' ? 'Đề CK năm ngoái (' + q.id + ')' : 'Mở rộng (' + q.id + ')'}</span>
+      <span class="tag tag-topic">${q.topic}</span>
+      ${isMulti ? `<span class="tag tag-multi">Chọn ${q.ans.length} đáp án</span>` : ''}
+      <span style="margin-left:auto; color:var(--muted); font-weight:600;">Câu ${idx + 1} / ${list.length}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opt-list">
+  `;
+
+  q.opts.forEach((opt, i) => {
+    let cls = 'opt';
+    const picked = sel.has(i);
+    const isAns = q.ans.includes(i);
+    if (showResult) {
+      if (picked && isAns) cls += ' correct';
+      else if (picked && !isAns) cls += ' wrong';
+      else if (!picked && isAns) cls += ' missed';
+    } else if (picked) {
+      cls += ' selected';
+    }
+    html += `<div class="${cls}" onclick="toggleOpt(${i})"><div class="opt-letter">${LETTERS[i]}</div><div>${opt}</div></div>`;
+  });
+  html += '</div>';
+
+  if (showResult) {
+    const ok = checked[q.id];
+    const ansText = q.ans.map(i => LETTERS[i]).join(', ');
+    html += `
+      <div class="exp-box show ${ok ? 'exp-ok' : 'exp-bad'}">
+        <strong>${ok ? '✔ Chính xác!' : '✘ Chưa đúng! Đáp án đúng: ' + ansText}</strong><br>
+        <strong>Giải thích:</strong> ${q.exp}
+      </div>
+    `;
+  }
+  area.innerHTML = html;
+
+  // Update stats & number grid
+  let done = 0, okC = 0, badC = 0;
+  let gridHtml = '';
+  list.forEach((item, i) => {
+    const hasSel = userSel[item.id] && userSel[item.id].size > 0;
+    const isChk = item.id in checked;
+    if (hasSel || isChk) done++;
+    let c = 'num-btn';
+    if (i === idx) c += ' current';
+    if (isChk) {
+      if (checked[item.id]) { c += ' ok'; okC++; }
+      else { c += ' bad'; badC++; }
+    } else if (hasSel) {
+      c += ' answered';
+    }
+    gridHtml += `<button class="${c}" onclick="goQ(${i})">${i + 1}</button>`;
+  });
+  document.getElementById('stDone').textContent = done;
+  document.getElementById('stOk').textContent = okC;
+  document.getElementById('stBad').textContent = badC;
+  document.getElementById('numGrid').innerHTML = gridHtml;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextQ();
+  else if (e.key === 'ArrowLeft') prevQ();
+  else if (e.key === 'Enter' && mode === 'practice') checkCurrent();
+});
+
+render();
+</script>
+</body>
+</html>
